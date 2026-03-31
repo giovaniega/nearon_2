@@ -1,0 +1,300 @@
+{% block actuatorList %}
+<div class="tab-pane fade {% if 'listActuator' in tab %}{{ 'show active' }}{% endif %}"
+    id="custom-tabs-one-listActuator" role="tabpanel" aria-labelledby="custom-tabs-one-listActuator-tab">
+    <div class="modal fade" id="modal-actuator-list-add">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form class="form-horizontal" method="POST" action="/setting/actuator">
+                    <input type="hidden" name="tab" value="listActuator">
+                    <input type="hidden" name="action" value="listActuatorAdd">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            Add Actuator List
+                        </h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">Actuator Group</label>
+                            <div class="col-sm-9">
+                                <select name="actuator_group_id" class="form-control" required autocomplete="off">
+                                    {% for itemActuator in range(actuatorData|length) %}
+                                    <option value="{{ actuatorData[itemActuator]['id'] }}">
+                                        {{actuatorData[itemActuator]['name']}}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">Name</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" name="name" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">Custom ID</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" name="custom_id" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">Type Actuator</label>
+                            <div class="col-sm-6">
+                                <select name="type_actuator" class="form-control" required autocomplete="off">
+                                    <option value="0">True/False Value</option>
+                                    <option value="1">Custom Value</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-sm btn-primary">Add</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="row col-md-12">
+        {% if sessionData['level'] == 1 %}
+        <a href="" data-toggle="modal" data-target="#modal-actuator-list-add" role="button">
+            <button type="button" class="btn btn-primary">
+                <i class="fas fa-plus" title="Add"></i> Add
+            </button>
+        </a>
+        &nbsp;&nbsp;
+        <a href="/setting/actuator?tab=listActuator" role="button">
+            <button type="button" class="btn btn-default">
+                <i class="fas fa-sync" title="Refresh"></i> Refresh
+            </button>
+        </a>
+        {% endif %}
+    </div>
+    <br />
+    <form class="form-horizontal" method="POST" action="/setting/actuator">
+        <div class="form-group row">
+            <input type="hidden" name="tab" value="listActuator">
+            <input type="hidden" name="action" value="listActuatorFilter">
+            <div class="col-sm-4">
+                <select name="actuatorNow" class="form-control">
+                    <option value="All">--- All Actuator Group ---</option>
+                    {% for item in range(actuatorData|length) %}
+                    <option value="{{ actuatorData[item]['id']}}" {% if
+                        actuatorData[item]['id']|string==actuatorNow|string %}{{ "selected" }}{% endif %}>
+                        {{ actuatorData[item]['name']}}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-filter" title="Filter"></i>
+            </button>
+        </div>
+    </form>
+    <table id="TABLE_1" class="table table-bordered table-hover">
+        <thead>
+            <tr align="center">
+                <th>
+                    Actuator Group
+                </th>
+                <th>
+                    Name
+                </th>
+                <th>
+                    Custom ID
+                </th>
+                <th>
+                    Type Actuator
+                </th>
+                <th>
+                    State
+                </th>
+                {% if sessionData['level'] == 1 %}
+                <th width="10%">
+                    Action
+                </th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for itemActuator in range(actuatorList|length) %}
+            <tr align="center">
+                <td>{{ actuatorList[itemActuator]['actuator_group_name'] }}</td>
+                <td>{{ actuatorList[itemActuator]['name'] }}</td>
+                <td>{{ actuatorList[itemActuator]['actuator_custom_id'] }}</td>
+                <td>{% if actuatorList[itemActuator]['type_actuator']|string == "0" %}{{ 'True/False Value' }}
+                    {% elif actuatorList[itemActuator]['type_actuator']|string == "1" %}{{ 'Custom Value' }}
+                    {% else %}{{ 'N/A' }}{% endif %}
+                </td>
+                {% if actuatorList[itemActuator]["state"] == "1" %}
+                    <td style="font-weight: bold; color: green;">{{ "Enable" }}</td>
+                {% elif actuatorList[itemActuator]["state"] == "0" %}
+                    <td style="font-weight: bold; color: red;">{{ "Disable" }}</td>
+                {% endif %}
+                {% if sessionData['level'] == 1 %}
+                <td>
+                    <a href="" data-toggle="modal"
+                        data-target="#modal-edit-actuatorList{{actuatorList[itemActuator]['id']}}" role="button">
+                        <i class="nav-icon fas fa-edit"></i>
+                    </a>
+                    {% if actuatorList[itemActuator]['actuator_group_name'] not in ['Modbus RTU', 'Modbus TCP'] %}
+                    &nbsp;
+                    <a href="" data-toggle="modal"
+                        data-target="#modal-delete-actuatorList{{actuatorList[itemActuator]['id']}}" role="button">
+                        <i class="nav-icon fas fa-trash"></i>
+                    </a>
+                    {%endif%}
+                </td>
+                {%endif%}
+            </tr>
+            <div class="modal fade" id="modal-edit-actuatorList{{ actuatorList[itemActuator]['id'] }}">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form class="form-horizontal" method="POST" action="/setting/actuator">
+                            <input type="hidden" name="tab" value="listActuator">
+                            <input type="hidden" name="action" value="listActuatorUpdate">
+                            <input type="hidden" name="id" value="{{ actuatorList[itemActuator]['id'] }}">
+                            <input type="hidden" name="last_custom_id" value="{{ actuatorList[itemActuator]['actuator_custom_id'] }}">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    Update Actuator List
+                                    <b>{{ actuatorList[itemActuator]['name'] }}</b>
+                                </h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Actuator Group</label>
+                                        <div class="col-sm-9">
+                                            {% if actuatorList[itemActuator]['actuator_group_name'] in ['Modbus RTU', 'Modbus TCP'] %}
+                                            <input type="text" class="form-control"
+                                                value="{{ actuatorList[itemActuator]['actuator_group_name'] }}"
+                                                readonly>
+                                        {% else %}
+                                            <select name="actuator_group_id" class="form-control" required autocomplete="off">
+                                                {% for itemActuatorGroup in range(actuatorData|length) %}
+                                                <option value="{{ actuatorData[itemActuatorGroup]['id'] }}" {% if
+                                                    actuatorList[itemActuator]['actuator_group_id']==actuatorData[itemActuatorGroup]['id']
+                                                    %} selected {% endif %}>
+                                                    {{actuatorData[itemActuatorGroup]['name']}}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        {%endif%}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Name</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="name"
+                                            {% if actuatorList[itemActuator]['actuator_group_name'] in
+                                            ['Modbus RTU', 'Modbus TCP'] %} readonly {%endif%}
+                                            value="{{ actuatorList[itemActuator]['name'] }}" required
+                                            autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Custom ID</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="custom_id"
+                                            {% if actuatorList[itemActuator]['actuator_group_name'] in ['Modbus RTU', 'Modbus TCP'] %}
+                                            readonly {%endif%}
+                                            value="{{ actuatorList[itemActuator]['actuator_custom_id'] }}" required
+                                            autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Type Actuator</label>
+                                    <div class="col-sm-6">
+                                        {% if actuatorList[itemActuator]['actuator_group_name'] in ['Modbus RTU', 'Modbus TCP'] %}
+                                            <input type="text" class="form-control"
+                                                value="{{ 'True/False Value' if actuatorList[itemActuator]['type_actuator'] == 0 else 'Custom Value' }}"
+                                                readonly>
+                                        {% else %}
+                                            <select name="type_actuator" class="form-control" required autocomplete="off">
+                                                <option value="0" {% if actuatorList[itemActuator]['type_actuator']|string == '0' %}{{ 'selected' }} {% endif %}>
+                                                    True/False Value
+                                                </option>
+                                                <option value="1" {% if actuatorList[itemActuator]['type_actuator']|string == '1' %}{{ 'selected' }} {% endif %}>
+                                                    Custom Value
+                                                </option>
+                                            </select>
+                                        {%endif%}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">State</label>
+                                    <div class="col-sm-4">
+                                        <input type="hidden" id="hidden_state{{ actuatorList[itemActuator]['id'] }}" 
+                                        name="update_state{{ actuatorList[itemActuator]['id'] }}" 
+                                        value="{% if actuatorList[itemActuator]['state'] == '1' %}1{% else %}0{% endif %}">
+                                        <input type="hidden" name="index_state" value="{{ actuatorList[itemActuator]['id'] }}">
+                                        <input type="checkbox" id="checkbox{{ actuatorList[itemActuator]['id'] }}" value="1"
+                                        {% if actuatorList[itemActuator]['state']|string == '1' %}checked{% endif %}
+                                        {% if actuatorList[itemActuator]['actuator_group_name'] in ['Modbus RTU', 'Modbus TCP'] %}readonly{% endif %}
+                                        data-bootstrap-switch data-off-color="danger" data-on-color="success">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer justify-content-between">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="btn btn-primary"
+                                    {% if actuatorList[itemActuator]['actuator_group_number'] == 11 
+                                    or actuatorList[itemActuator]['number'] == 11 %} disabled btn-secondary{% endif %}>
+                                    Update
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade" id="modal-delete-actuatorList{{ actuatorList[itemActuator]['id'] }}">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form class="form-horizontal" method="POST" action="/setting/actuator">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    Confirmation Delete
+                                </h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="tab" value="listActuator">
+                                <input type="hidden" name="action" value="listActuatorDelete">
+                                <input type="hidden" name="id" value="{{ actuatorList[itemActuator]['id'] }}">
+                                <input type="hidden" name="name" value="{{ actuatorList[itemActuator]['name'] }}">
+                                <p>
+                                    Are you sure to delete Actuator
+                                    <b>
+                                        {{ actuatorList[itemActuator]['name'] }}
+                                    </b>?
+                                </p>
+                            </div>
+                            <div class="modal-footer justify-content-between">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">
+                                    No
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    Yes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

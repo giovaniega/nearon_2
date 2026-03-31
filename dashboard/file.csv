@@ -1,0 +1,69 @@
+actuator_name;value;action;timestamp
+Clear Latched Motor Alarm RTU 1;1;Boot;2025-06-02 20:32:12
+Clear Motor Lockouts RTU 1;1;Boot;2025-06-02 20:32:12
+Clear Port Alarm RTU 1;1;Boot;2025-06-02 20:32:12
+Clear Port Alarm RTU 1;0;Boot;2025-06-02 20:32:06
+Clear Latched Motor Alarm RTU 1;0;Boot;2025-06-02 20:31:59
+Clear Motor Lockouts RTU 1;0;Boot;2025-06-02 20:31:59
+Remote Motor Start RTU 1;1;Boot;2025-06-02 20:29:06
+Remote Motor Start RTU 1;0;Boot;2025-06-02 20:28:47
+Clear Latched Motor Alarm RTU 1;1;Boot;2025-06-02 20:28:30
+Clear Motor Lockouts RTU 1;1;Boot;2025-06-02 20:28:30
+Clear Port Alarm RTU 1;1;Boot;2025-06-02 20:28:24
+Clear Motor Lockouts RTU 1;0;Boot;2025-06-02 20:28:18
+Clear Port Alarm RTU 1;0;Boot;2025-06-02 20:28:18
+Clear Latched Motor Alarm RTU 1;0;Boot;2025-06-02 20:28:10
+Remote Motor Stop RTU 1;1;Boot;2025-06-02 20:26:16
+Supply Voltage High Alarm Setpoint RTU 1;250;Boot;2025-06-02 20:23:40
+Supply Voltage High Alarm Setpoint RTU 1;150;Boot;2025-06-02 20:19:15
+Clear Motor Lockouts RTU 1;1;Boot;2025-06-02 19:29:36
+Clear Port Alarm RTU 1;1;Boot;2025-06-02 19:29:30
+Clear Motor Lockouts RTU 1;0;Boot;2025-06-02 19:29:30
+Clear Latched Motor Alarm RTU 1;1;Boot;2025-06-02 19:29:30
+Clear Latched Motor Alarm RTU 1;0;Boot;2025-06-02 19:29:25
+Clear Port Alarm RTU 1;0;Boot;2025-06-02 19:29:25
+Supply Voltage High Alarm Setpoint RTU 1;250;Boot;2025-06-02 19:29:14
+Supply Voltage High Alarm Setpoint RTU 1;230;Boot;2025-06-02 19:17:37
+Clear Port Alarm RTU 1;1;Boot;2025-06-02 19:17:01
+Supply Voltage Low Alarm Setpoint RTU 1;150;Boot;2025-06-02 19:17:01
+Remote Motor Stop RTU 1;0;Boot;2025-06-02 19:17:01
+Clear Latched Motor Alarm RTU 1;1;Boot;2025-06-02 19:17:01
+Remote Motor Start RTU 1;1;Boot;2025-06-02 17:03:18
+Clear Motor Lockouts RTU 1;1;Boot;2025-06-02 17:03:18
+Supply Voltage Low Alarm Setpoint RTU 1;150;Boot;2025-06-02 17:03:18
+Remote Motor Stop RTU 1;0;Boot;2025-06-02 17:03:18
+Supply Voltage High Alarm Setpoint RTU 1;250;Boot;2025-06-02 17:03:18
+Clear Latched Motor Alarm RTU 1;1;Boot;2025-06-02 17:03:18
+Clear Port Alarm RTU 1;1;Boot;2025-06-02 17:03:18
+Remote Motor Start RTU 1;1;Boot;2025-06-02 16:56:13
+Remote Motor Stop RTU 1;0;Boot;2025-06-02 16:54:14
+Supply Voltage High Alarm Setpoint RTU 1;250;Boot;2025-06-02 16:54:14
+Clear Latched Motor Alarm RTU 1;1;Boot;2025-06-02 16:54:14
+Remote Motor Start RTU 1;0;Boot;2025-06-02 16:54:14
+Clear Port Alarm RTU 1;1;Boot;2025-06-02 16:54:14
+Clear Motor Lockouts RTU 1;1;Boot;2025-06-02 16:54:14
+Supply Voltage Low Alarm Setpoint RTU 1;150;Boot;2025-06-02 16:54:14
+Remote Motor Stop RTU 1;0;Boot;2025-06-02 16:40:59
+Clear Port Alarm RTU 1;1;Boot;2025-06-02 16:40:31
+Clear Port Alarm RTU 1;0;Boot;2025-06-02 16:40:25
+Clear Latched Motor Alarm RTU 1;1;Boot;2025-06-02 16:39:56
+Clear Latched Motor Alarm RTU 1;0;Boot;2025-06-02 16:39:50
+Remote Motor Start RTU 1;0;Boot;2025-06-02 16:39:39
+Remote Motor Stop RTU 1;1;Boot;2025-06-02 16:38:59
+Clear Port Alarm RTU 1;1;Boot;2025-06-02 16:38:59
+Clear Motor Lockouts RTU 1;1;Boot;2025-06-02 16:38:59
+Supply Voltage Low Alarm Setpoint RTU 1;150;Boot;2025-06-02 16:38:59
+Remote Motor Start RTU 1;1;Boot;2025-06-02 16:38:59
+Supply Voltage High Alarm Setpoint RTU 1;250;Boot;2025-06-02 16:38:59
+Clear Latched Motor Alarm RTU 1;1;Boot;2025-06-02 16:38:59
+Supply Voltage Low Alarm Setpoint RTU 1;150;Boot;2025-06-02 16:38:35
+Remote Motor Start RTU 1;1;Boot;2025-06-02 16:38:35
+Supply Voltage High Alarm Setpoint RTU 1;250;Boot;2025-06-02 16:38:35
+Clear Latched Motor Alarm RTU 1;1;Boot;2025-06-02 16:38:35
+Remote Motor Stop RTU 1;1;Boot;2025-06-02 16:38:35
+Clear Port Alarm RTU 1;1;Boot;2025-06-02 16:38:35
+Clear Motor Lockouts RTU 1;1;Boot;2025-06-02 16:38:35
+Clear Latched Motor Alarm RTU 1;1;Schedule;2025-06-02 16:33:21
+Clear Port Alarm RTU 1;1;Schedule;2025-06-02 16:33:00
+Clear Port Alarm RTU 1;1;Schedule;2025-06-02 16:31:00
+Clear Motor Lockouts RTU 1;1;Schedule;2025-06-02 16:31:00

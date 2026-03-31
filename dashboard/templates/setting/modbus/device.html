@@ -1,0 +1,329 @@
+{% block device %}
+<div class="tab-pane fade {% if 'device' in tab %}{{ 'show active' }}{% endif %}" id="custom-tabs-one-device" role="tabpanel"
+    aria-labelledby="custom-tabs-one-device-tab">
+    <div class="modal fade" id="modal-device">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form class="form-horizontal" method="POST" action="/setting/modbus">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add Modbus Device</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" class="form-control" name="tab" value="device">
+                        <input type="hidden" class="form-control" name="action" value="device-add">
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Number</label>
+                            <div class="col-sm-2">
+                                <input type="number" class="form-control" min="1" name="modbus-device-number"
+                                    required autocomplete="off">
+                            </div>
+                        </div>
+    
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Name</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" name="modbus-device-name" required
+                                    autocomplete="off">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Type</label>
+                            <div class="col-sm-3">
+                                <select id="add-device-type" class="form-control" name="modbus-device-type" required>
+                                    <option value="0">Modbus RTU</option>
+                                    <option value="1">Modbus TCP</option>
+                                </select>
+                            </div>
+                        </div>
+
+
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">IP</label>
+                            <div class="col-sm-4">
+                                <input id="add-device-ip" type="text" class="form-control" name="modbus-device-ip"
+                                    placeholder="___.___.___.___" 
+                                    pattern="^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+                                    title="Format IP: 192.168.1.1 (0-255 per oktet)"
+                                    autocomplete="off">
+                            </div>
+                            <div class="col-sm-1"></div>
+                            <label class="col-sm-1 col-form-label">Port</label>
+                            <div class="col-sm-2">
+                                <input type="number" class="form-control" min="1" name="modbus-device-port" required
+                                    autocomplete="off">
+                            </div>
+                        </div>
+
+                        <script>
+                            const addDeviceType = document.getElementById("add-device-type");
+                            const addDeviceIp = document.getElementById("add-device-ip");
+
+                            function checkDeviceType() {
+                                if (addDeviceType.value === "0") {
+                                    addDeviceIp.disabled = true;
+                                    addDeviceIp.value = "N/A";
+                                    // addDeviceIp.removeAttribute("required");
+                                } else {
+                                    addDeviceIp.disabled = false;
+                                    addDeviceIp.setAttribute("required", "required");
+                                    addDeviceIp.value = "";
+                                    addDeviceIp.ariaPlaceholder = "___.___.___.___"
+                                }
+                            }
+
+                            addDeviceType.addEventListener("change", checkDeviceType);
+                            document.addEventListener("DOMContentLoaded", checkDeviceType);
+                        </script>
+    
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Slave ID</label>
+                            <div class="col-sm-2">
+                                <input type="number" class="form-control" min="0" name="modbus-device-slaveid" required
+                                    autocomplete="off">
+                            </div>
+                        </div>
+    
+                        <div class="form-group row align-items-center">
+                            <label class="col-sm-2 col-form-label">State</label>
+                            <div class="col-sm-4">
+                                <input type="checkbox" name="state" value="1" data-bootstrap-switch data-off-color="danger"
+                                    data-on-color="success">
+                            </div>
+                        </div>
+    
+                    </div>
+    
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-dark">Add</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="row col-md-12">
+        <a href="" data-toggle="modal" data-target="#modal-device" role="button">
+            <button type="button" class="btn btn-primary">
+                <i class="fas fa-plus" title="Add"></i> Add
+            </button>
+        </a>
+        &nbsp;&nbsp;
+        <a href="/setting/modbus?tab=modbus-device" role="button">
+            <button type="button" class="btn btn-default">
+                <i class="fas fa-sync" title="Refresh"></i> Refresh
+            </button>
+        </a>
+    </div>
+    
+    <table id="TABLE_1" class="table table-bordered table-hover">
+        <thead>
+            <tr align="center">
+                <th width="5%">No</th>
+                <th>Name</th>
+                <th width="15%">Type</th>
+                <th width="15%">IP/Port</th>
+                <th width="10%">Slave ID</th>
+                <th width="15%">State</th>
+                <th width="10%">
+                    Action
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in range(modbus_device|length) %}
+            <tr align="center">
+                <td>{{ modbus_device[i]["number"] }}</td>
+                <td>{{ modbus_device[i]["name"] }}</td>
+                <td>{{ 'Modbus RTU' if modbus_device[i]["type"] == 0 else 'Modbus TCP/IP' }}</td>
+                {% if modbus_device[i]["type"] == 0 %}
+                    <td>{{ modbus_device[i]["port"] }}</td>
+                {% else %}
+                    <td>{{ modbus_device[i]["ip"] }}:{{ modbus_device[i]["port"] }}</td>
+                {% endif %}
+                <td>{{ modbus_device[i]["slave_id"] }}</td>
+    
+                {% if modbus_device[i]["state"] == "1" %}
+                    <td style="font-weight: bold; color: green;">{{ 'Enable' }}</td>
+                {% elif modbus_device[i]["state"] == "0" %}
+                    <td style="font-weight: bold; color: red;">{{ 'Disable' }}</td>
+                {% endif %}
+                <td>
+                    <a href="" data-toggle="modal" data-target="#modal-device-update{{ modbus_device[i]['id'] }}"
+                        role="button"><i class="nav-icon fas fa-edit" title="Update"></i></a>&nbsp;
+                    <a href="" data-toggle="modal" data-target="#modal-device-deletes{{ modbus_device[i]['id'] }}"
+                        role="button"><i class="nav-icon fas fa-trash" title="Delete"></i></a>
+                </td>
+            </tr>
+    
+            <div class="modal fade" id="modal-device-update{{ modbus_device[i]['id'] }}">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <form class="form-horizontal" method="POST" action="/setting/modbus">
+    
+                            <div class="modal-header">
+                                <h5 class="modal-title">Update Modbus Device Number <b>{{
+                                    modbus_device[i]["number"] }}</b>
+                                </h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" class="form-control" name="tab" value="device">
+                                <input type="hidden" class="form-control" name="action" value="device-update">
+                                <input type="hidden" class="form-control" name="update-device-id"
+                                    value="{{ modbus_device[i]['id'] }}">
+                                <input type="hidden" class="form-control" name="device-data-lastnumber"
+                                    value="{{ modbus_device[i]['number'] }}">
+                                <input type="hidden" class="form-control" name="device-data-lastname"
+                                    value="{{ modbus_device[i]['name'] }}">
+                                <input type="hidden" class="form-control" name="device-data-lastip"
+                                    value="{{ modbus_device[i]['ip'] }}">
+                                <input type="hidden" class="form-control" name="device-data-lastport"
+                                    value="{{ modbus_device[i]['port'] }}">
+                                <input type="hidden" class="form-control" name="device-data-slaveid"
+                                    value="{{ modbus_device[i]['slave_id'] }}">
+                                
+    
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Number</label>
+                                    <div class="col-sm-2">
+                                        <input type="number" class="form-control" min="1" name="update-device-number"
+                                            value="{{modbus_device[i]['number']|int}}" required autocomplete="off">
+                                    </div>
+                                </div>
+    
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Name</label>
+                                    <div class="col-sm-10">
+                                        <input type="text" class="form-control" name="update-device-name"
+                                            value="{{modbus_device[i]['name']}}" required autocomplete="off">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Type</label>
+                                    <div class="col-sm-3">
+                                        <select id="update-device-type{{ modbus_device[i]['id'] }}" class="form-control" name="update-device-type" required>
+                                            <option value="0" {% if modbus_device[i]['type'] == 0 %}selected{% endif %}>Modbus RTU</option>
+                                            <option value="1" {% if modbus_device[i]['type'] == 1 %}selected{% endif %}>Modbus TCP</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">IP</label>
+                                    <div class="col-sm-4">
+                                        <input id="update-device-ip{{ modbus_device[i]['id'] }}" type="text" class="form-control" name="update-device-ip"
+                                            value="{{modbus_device[i]['ip']}}"
+                                            placeholder="___.___.___.___" 
+                                            pattern="^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+                                            title="Format IP: 192.168.1.1 (0-255 per oktet)"
+                                            autocomplete="off">
+                                    </div>
+                                    <div class="col-sm-1"></div>
+                                    <label class="col-sm-1 col-form-label">Port</label>
+                                    <div class="col-sm-2">
+                                        <input type="number" class="form-control" min="1" name="update-device-port" 
+                                            value="{{modbus_device[i]['port']}}" required autocomplete="off">
+                                    </div>
+                                </div>
+
+                                <script>
+                                    (function() {
+                                        const id = "{{ modbus_device[i]['id'] }}";
+                                        const updateType = document.getElementById("update-device-type" + id);
+                                        const updateIp = document.getElementById("update-device-ip" + id);
+
+                                        function checkUpdateType(isInitialLoad) {
+                                            if (updateType.value === "0") {
+                                                updateIp.disabled = true;
+                                                if (!isInitialLoad) updateIp.value = "N/A";
+                                            } else {
+                                                updateIp.disabled = false;
+                                                updateIp.setAttribute("required", "required");
+                                                if (!isInitialLoad) {
+                                                    updateIp.value = "";
+                                                    updateIp.placeholder = "___.___.___.___";
+                                                }
+                                            }
+                                        }
+
+                                        updateType.addEventListener("change", function() {
+                                            checkUpdateType(false);
+                                        });
+
+                                        document.addEventListener("DOMContentLoaded", function() {
+                                            checkUpdateType(true);
+                                        });
+                                    })();
+                                </script>
+    
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Slave ID</label>
+                                    <div class="col-sm-4">
+                                        <input type="number" class="form-control" min="0" name="update-device-slaveid"
+                                            value="{{modbus_device[i]['slave_id']}}" required autocomplete="off">
+                                    </div>
+                                </div>
+    
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">State</label>
+                                    <div class="col-sm-4">
+                                        <input type="hidden" id="hidden_state{{modbus_device[i]['id'] }}"
+                                            name="update_state{{ modbus_device[i]['id'] }}"
+                                            value="{% if modbus_device[i]['state'] == '1' %}1{% else %}0{% endif %}">
+                                        <input type="hidden" name="index_state" value="{{ modbus_device[i]['id'] }}">
+                                        <input type="checkbox" id="checkbox{{ modbus_device[i]['id'] }}" value="1" {%
+                                            if modbus_device[i]["state"]=='1' %}checked{% endif %} 
+                                            data-bootstrap-switch data-off-color="danger" data-on-color="success">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer justify-content-between">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-dark">Update</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="modal fade" id="modal-device-deletes{{ modbus_device[i]['id'] }}">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form class="form-horizontal" method="POST" action="/setting/modbus">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Confirmation Delete</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" class="form-control" name="tab" value="device">
+                                <input type="hidden" class="form-control" name="action" value="device-delete">
+                                <input type="hidden" class="form-control" name="delete-device-id" value="{{ modbus_device[i]['id'] }}">
+                                <input type="hidden" class="form-control" name="name" value="{{ modbus_device[i]['name'] }}">
+                                <p>Are you sure to delete Modbus Device  <b>{{
+                                    modbus_device[i]["name"] }}</b></p>
+                            </div>
+    
+                            <div class="modal-footer justify-content-between">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">No</button>
+                                <button type="submit" class="btn btn-dark">Delete</button>
+                            </div>
+    
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+    
+        </tbody>
+    </table>
+</div>
+{% endblock %}

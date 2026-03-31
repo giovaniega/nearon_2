@@ -1,0 +1,782 @@
+{% block parameter %}
+<div class="tab-pane fade {% if 'parameter' in tab %}{{ 'show active' }}{% endif %}" id="custom-tabs-one-parameter" role="tabpanel"
+    aria-labelledby="custom-tabs-one-parameter-tab">
+    <div class="modal fade" id="modal-modbus-parameter-add">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form class="form-horizontal" method="POST" action="/setting/modbus">
+                    <input type="hidden" name="tab" value="modbus-parameter">
+                    <input type="hidden" name="action" value="modbus-parameter-add">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            Add Modbus Parameter
+                        </h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Device</label>
+                            <div class="col-sm-10">
+                                <select id="add-device" name="modbus_device_id" class="form-control select2" multiple="multiple" required autocomplete="off" data-placeholder="Select Device(s)">
+                                    {% for item_device in range(modbus_device_list|length) %}
+                                    <option value="{{ modbus_device_list[item_device]['id'] }}">{{ modbus_device_list[item_device]['name'] }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Name</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" name="name" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Custom ID</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" name="custom_id" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Function Code</label>
+                            <div class="col-sm-10">
+                                <select id="add-function-code" name="function_code" class="form-control" required autocomplete="off">
+                                    <option value="0">01 Coils (1x) </option>
+                                    <option value="1">02 Discrete Inputs (2x)</option>
+                                    <option value="2">03 Holding Registers (4x)</option>
+                                    <option value="3">04 Input Registers (3x)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Address Type</label>
+                            <div class="col-sm-10">
+                                <select id="add-address-type" name="address_type" class="form-control" required autocomplete="off">
+                                    <option value="0">Modbus Address</option>
+                                    <option value="1">PLC Address</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Address Mode</label>
+                            <div class="col-sm-10">
+                                <select id="add-address-mode" name="address_mode" class="form-control" required autocomplete="off">
+                                    <option value="0">Decimal</option>
+                                    <option value="1">Hexadecimal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Address</label>
+                            <div class="col-sm-3">
+                                <input id="add-address" type="text" class="form-control" name="address" required autocomplete="off">
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <label class="col-sm-2 col-form-label">Datatype</label>
+                            <div class="col-sm-3 col-form-label">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="datatype_yes" name="datatype" value="0">
+                                    <label for="datatype_yes">Integer</label>
+                                </div>
+                                &nbsp;
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="datatype_no" name="datatype" value="1">
+                                    <label for="datatype_no">String</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Length</label>
+                            <div class="col-sm-3">
+                                <input type="number" class="form-control" name="length" min="1" required autocomplete="off">
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <label class="col-sm-2 col-form-label">Divider</label>
+                            <div class="col-sm-3">
+                                <input type="number" class="form-control" name="divider" min="0" step="0.001" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Type</label>
+                            <div class="col-sm-3">
+                                <select id="add-type" name="type" class="form-control" required autocomplete="off">
+                                    <option value="0">Read Only</option>
+                                    <option value="1">Write Only</option>
+                                    <option value="2">Read & Write</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <label class="col-sm-2 col-form-label">Type Control</label>
+                            <div class="col-sm-3">
+                                <select id="add-type-control" name="type_control" class="form-control" required autocomplete="off">
+                                    <option id="add-nocontrol" value="0">No Control</option>
+                                    <option value="1">True/False Value</option>
+                                    <option value="2">Custom Value</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Monitoring</label>
+                            <div class="col-sm-3">
+                                <select id="add-monitoring" name="monitor" class="form-control" required autocomplete="off">
+                                    <option value="0">Disabled</option>
+                                    {% for i in range(monitorInterval|length) %}
+                                    <option value="{{ monitorInterval[i]['id'] }}">{{
+                                        monitorInterval[i]['interval'] }} {% if
+                                        monitorInterval[i]['unit']|string == '1' %}{{ 'Seconds' }}
+                                        {% elif monitorInterval[i]['unit']|string == '2' %}{{ 'Minutes' }}
+                                        {% elif monitorInterval[i]['unit']|string == '3' %}{{ 'Hours' }}
+                                        {% endif %}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <label class="col-sm-2 col-form-label">Internal Log</label>
+                            <div class="col-sm-3">
+                                <select id="add-log" name="log" class="form-control" required autocomplete="off">
+                                    <option value="0">Disabled</option>
+                                    {% for i in range(logInterval|length) %}
+                                    <option value="{{ logInterval[i]['id'] }}">{{
+                                        logInterval[i]['interval'] }} {% if
+                                        logInterval[i]['unit']|string == '1' %}{{ 'Seconds' }}
+                                        {% elif logInterval[i]['unit']|string == '2' %}{{ 'Minutes' }}
+                                        {% elif logInterval[i]['unit']|string == '3' %}{{ 'Hours' }}
+                                        {% endif %}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row align-items-center">
+                            <label class="col-sm-2 col-form-label">Unit</label>
+                            <div class="col-sm-3">
+                                <input id="add-unit" type="text" class="form-control" name="unit" required autocomplete="off" disabl>
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <label class="col-sm-2 col-form-label">State</label>
+                            <div class="col-sm-3">
+                                <input type="checkbox" name="state" value="1" 
+                                data-bootstrap-switch data-off-color="danger" data-on-color="success">
+                            </div>
+                        </div>
+
+                        <script>
+                            const add_type = document.getElementById("add-type")
+                            const add_nocontrol = document.getElementById("add-nocontrol")
+                            const add_type_control = document.getElementById("add-type-control")
+                            const add_unit = document.getElementById("add-unit")
+                            const add_monitoring = document.getElementById("add-monitoring")
+                            const add_log = document.getElementById("add-log")
+                            const add_integer = document.getElementById("datatype_yes")
+                            const add_string = document.getElementById("datatype_no")
+                            const add_address_mode = document.getElementById("add-address-mode")
+                            const add_address = document.getElementById("add-address")
+
+                            // Handle Address Mode change
+                            add_address_mode.addEventListener("change", function() {
+                                if (add_address_mode.value === "1") {
+                                    // Hexadecimal - add 0x prefix if not exists
+                                    if (!add_address.value.startsWith("0x")) {
+                                        add_address.value = "0x" + add_address.value.replace(/^0x/i, "");
+                                    }
+                                    add_address.placeholder = "0x0000";
+                                } else {
+                                    // Decimal - remove 0x prefix
+                                    add_address.value = add_address.value.replace(/^0x/i, "");
+                                    add_address.placeholder = "";
+                                }
+                            })
+
+                            
+                            function addCheckInitialStatus(){
+                                if (add_type.value === "0"){
+                                    add_type_control.value = "0";
+                                    add_type_control.disabled = true;
+                                    add_nocontrol.style.display = "flex";
+                                    add_unit.readOnly = false;
+                                    add_unit.value = "";
+                                    add_monitoring.value = "0";
+                                    add_monitoring.disabled = false;
+                                    add_log.value = "0";
+                                    add_log.disabled = false;
+                                    add_integer.checked = false;
+                                    add_integer.disabled = false;
+                                    add_string.checked = false;
+                                    add_string.disabled = false;
+                                } else if(add_type.value === "2"){
+                                    add_type_control.value = "1";
+                                    add_type_control.disabled = false;
+                                    add_nocontrol.style.display = "none";
+                                    add_unit.readOnly = false;
+                                    add_unit.value = "";
+                                    add_monitoring.value = "0";
+                                    add_monitoring.disabled = false;
+                                    add_log.value = "0";
+                                    add_log.disabled = false;
+                                    add_integer.checked = false;
+                                    add_integer.disabled = false;
+                                    add_string.checked = false;
+                                    add_string.disabled = false;
+                                } else {
+                                    add_type_control.value = "1";
+                                    add_type_control.disabled = false;
+                                    add_nocontrol.style.display = "none";
+                                    add_unit.readOnly = true;
+                                    add_unit.value = "#";
+                                    add_monitoring.value = "0";
+                                    add_monitoring.disabled = true;
+                                    add_log.value = "0";
+                                    add_log.disabled = true;
+                                    add_integer.checked = true;
+                                    add_integer.disabled = true;
+                                    add_string.checked = false;
+                                    add_string.disabled = true;
+                                }
+                            }
+
+                            add_type.addEventListener("change", function (){
+                                if (add_type.value === "0"){
+                                    add_type_control.value = "0";
+                                    add_type_control.disabled = true;
+                                    add_nocontrol.style.display = "flex";
+                                    add_unit.readOnly = false;
+                                    add_unit.value = "";
+                                    add_monitoring.value = "0";
+                                    add_monitoring.disabled = false;
+                                    add_log.value = "0";
+                                    add_log.disabled = false;
+                                    add_integer.checked = false;
+                                    add_integer.disabled = false;
+                                    add_string.checked = false;
+                                    add_string.disabled = false;
+                                } else if(add_type.value === "2"){
+                                    add_type_control.value = "1";
+                                    add_type_control.disabled = false;
+                                    add_nocontrol.style.display = "none";
+                                    add_unit.readOnly = false;
+                                    add_unit.value = "";
+                                    add_monitoring.value = "0";
+                                    add_monitoring.disabled = false;
+                                    add_log.value = "0";
+                                    add_log.disabled = false;
+                                    add_integer.checked = false;
+                                    add_integer.disabled = false;
+                                    add_string.checked = false;
+                                    add_string.disabled = false;
+                                } else {
+                                    add_type_control.value = "1";
+                                    add_type_control.disabled = false;
+                                    add_nocontrol.style.display = "none";
+                                    add_unit.readOnly = true;
+                                    add_unit.value = "#";
+                                    add_monitoring.value = "0";
+                                    add_monitoring.disabled = true;
+                                    add_log.value = "0";
+                                    add_log.disabled = true;
+                                    add_integer.checked = true;
+                                    add_integer.disabled = true;
+                                    add_string.checked = false;
+                                    add_string.disabled = true;
+                                }
+                            });
+
+                            document.addEventListener("DOMContentLoaded", addCheckInitialStatus)
+
+                            // Initialize Select2 for multiselect device
+                            $(document).ready(function() {
+                                $('#add-device').select2({
+                                    theme: 'bootstrap4',
+                                    width: '100%',
+                                    placeholder: 'Select Device(s)',
+                                    allowClear: true
+                                });
+                            });
+
+                            // Re-initialize Select2 when modal is shown
+                            $('#modal-modbus-parameter-add').on('shown.bs.modal', function() {
+                                $('#add-device').select2({
+                                    theme: 'bootstrap4',
+                                    width: '100%',
+                                    placeholder: 'Select Device(s)',
+                                    allowClear: true,
+                                    dropdownParent: $('#modal-modbus-parameter-add')
+                                });
+                            });
+                        </script>
+
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-sm btn-primary">Add</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="row col-md-12">
+        <a href="" data-toggle="modal" data-target="#modal-modbus-parameter-add" role="button">
+            <button type="button" class="btn btn-primary">
+                <i class="fas fa-plus" title="Add"></i> Add
+            </button>
+        </a>
+        &nbsp;&nbsp;
+        <a href="/setting/modbus?tab=modbus-parameter" role="button">
+            <button type="button" class="btn btn-default">
+                <i class="fas fa-sync" title="Refresh"></i> Refresh
+            </button>
+        </a>
+    </div>
+    <br />
+    <table id="TABLE_1" class="table table-bordered table-hover">
+        <thead>
+            <tr align="center">
+                <th width="5%">
+                    No
+                </th>
+                <th>
+                    Name
+                </th>
+                <th width="10%">
+                    Device
+                </th>
+                <th width="10%">
+                    Custom ID
+                </th>
+                <th width="10%">
+                    Function Code
+                </th>
+                <th width="10%">
+                    Address Type
+                </th>
+                <th width="8%">
+                    Address
+                </th>
+                <th width="8%">
+                    Type
+                </th>
+                <th width="10%">
+                    Control
+                </th>
+                <th width="8%">
+                    State
+                </th>
+                <th width="10%">
+                    Action
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item_parameter in range(modbusParameterData|length) %}
+            <tr align="center">
+                <td>{{ item_parameter + 1 }}</td>
+                <td>{{ modbusParameterData[item_parameter]["name"] }}</td>
+                {% set ns = namespace(counter=0) %}
+                <td>{% for item_device in range(modbus_device_list|length) %}
+                    {%- if modbus_device_list[item_device]['id']|string in modbusParameterData[item_parameter]['modbus_device_id']|string -%}
+                    {%- if ns.counter > 0 -%}
+                    ,<br />
+                    {%- endif -%}
+                    {{- modbus_device_list[item_device]['name'] -}}
+                    {% set ns.counter = ns.counter + 1 %}
+                    {%- endif -%}
+                    {% endfor %}
+                </td>
+                <td>{{ modbusParameterData[item_parameter]["custom_id"] }}</td>
+                <td>{% if modbusParameterData[item_parameter]["function_code"] == 0 %}{{ "Coils" }}
+                    {% elif modbusParameterData[item_parameter]["function_code"] == 1 %}{{ "Discrete Inputs" }}
+                    {% elif modbusParameterData[item_parameter]["function_code"] == 2 %}{{ "Holding Registers" }}
+                    {% elif modbusParameterData[item_parameter]["function_code"] == 3 %}{{ "Input Registers" }}
+                    {% else %}{{ "N/A" }}{% endif %}
+                </td>
+                <td>{% if modbusParameterData[item_parameter]["address_type"] == 0 %}{{ "Modbus Address" }}
+                    {% elif modbusParameterData[item_parameter]["address_type"] == 1 %}{{ "PLC Address" }}
+                    {% else %}{{ "N/A" }}{% endif %}
+                </td>
+                <td>{{ modbusParameterData[item_parameter]["address"] }}</td>
+                <td>{% if modbusParameterData[item_parameter]["type"]|string == "0" %}{{ "Read Only" }}
+                    {% elif modbusParameterData[item_parameter]["type"]|string == "1" %}{{ "Write Only" }}
+                    {% else %}{{ "Read & Write" }}{% endif %}
+                </td>
+                <td>{% if modbusParameterData[item_parameter]["type_control"]|string == "0" %}{{ "No Control" }}
+                    {% elif modbusParameterData[item_parameter]["type_control"]|string == "1" %}{{ "True/False Value" }}
+                    {% elif modbusParameterData[item_parameter]["type_control"]|string == "2" %}{{ "Custom Value" }}
+                    {% else %}{{ "N/A" }}{% endif %}
+                </td>
+                {% if modbusParameterData[item_parameter]["state"] == "1" %}
+                    <td style="font-weight: bold; color: green;">{{ "Enable" }}</td>
+                {% elif modbusParameterData[item_parameter]["state"] == "0" %}
+                    <td style="font-weight: bold; color: red;">{{ "Disable" }}</td>
+                {% endif %}
+                <td>
+                    <a href="" data-toggle="modal"
+                        data-target="#modal-edit-modbusParameterData{{modbusParameterData[item_parameter]['id']}}" role="button">
+                        <i class="nav-icon fas fa-edit"></i>
+                    </a>
+                    &nbsp;
+                    <a href="" data-toggle="modal"
+                        data-target="#modal-delete-modbusParameterData{{modbusParameterData[item_parameter]['id']}}" role="button">
+                        <i class="nav-icon fas fa-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            <div class="modal fade" id="modal-edit-modbusParameterData{{ modbusParameterData[item_parameter]['id'] }}">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <form class="form-horizontal" method="POST" action="/setting/modbus">
+                            <input type="hidden" name="tab" value="modbus-parameter">
+                            <input type="hidden" name="action" value="modbus-parameter-update">
+                            <input type="hidden" name="id" value="{{ modbusParameterData[item_parameter]['id'] }}">
+                            <input type="hidden" name="last_custom_id" value="{{ modbusParameterData[item_parameter]['custom_id'] }}">
+                            <input type="hidden" name="last_address" value="{{ modbusParameterData[item_parameter]['address'] }}">
+                            <input type="hidden" name="last_name" value="{{ modbusParameterData[item_parameter]['name'] }}">
+                            <input type="hidden" name="last_modbus_device_id" value="{{ modbusParameterData[item_parameter]['modbus_device_id'] }}">
+                            <input type="hidden" name="last_function_code" value="{{ modbusParameterData[item_parameter]['function_code'] }}">
+                            <input type="hidden" name="last_address_type" value="{{ modbusParameterData[item_parameter]['address_type'] }}">
+                            <input type="hidden" name="last_address_mode" value="{{ modbusParameterData[item_parameter]['address_mode'] }}">
+                            <input type="hidden" name="last_type_parameter" value="{{ modbusParameterData[item_parameter]['type'] }}">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    Update Modbus Parameter
+                                    <b>{{ modbusParameterData[item_parameter]['name'] }}</b>
+                                </h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Device</label>
+                                    <div class="col-sm-10">
+                                        <select id="update-device{{ modbusParameterData[item_parameter]['id'] }}" name="modbus_device_id" class="form-control select2" multiple="multiple" required autocomplete="off" data-placeholder="Select Device(s)">
+                                            {% for item_device in range(modbus_device_list|length) %}
+                                            <option value="{{ modbus_device_list[item_device]['id'] }}"
+                                            {% if modbus_device_list[item_device]['id']|string in modbusParameterData[item_parameter]['modbus_device_id']|string %}selected{% endif %}>
+                                            {{ modbus_device_list[item_device]['name'] }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Name</label>
+                                    <div class="col-sm-10">
+                                        <input type="text" class="form-control" name="name" required autocomplete="off"
+                                        value="{{modbusParameterData[item_parameter]['name']}}">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Custom ID</label>
+                                    <div class="col-sm-10">
+                                        <input type="text" class="form-control" name="custom_id" required autocomplete="off"
+                                        value="{{modbusParameterData[item_parameter]['custom_id']}}">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Function Code</label>
+                                    <div class="col-sm-10">
+                                        <select id="update-function-code{{ modbusParameterData[item_parameter]['id'] }}" name="function_code" class="form-control" required autocomplete="off">
+                                            <option value="0" {% if modbusParameterData[item_parameter]['function_code'] == 0 %}selected{% endif %}>01 Coils (1x)</option>
+                                            <option value="1" {% if modbusParameterData[item_parameter]['function_code'] == 1 %}selected{% endif %}>02 Discrete Inputs (2x)</option>
+                                            <option value="2" {% if modbusParameterData[item_parameter]['function_code'] == 2 %}selected{% endif %}>03 Holding Registers (4x)</option>
+                                            <option value="3" {% if modbusParameterData[item_parameter]['function_code'] == 3 %}selected{% endif %}>04 Input Registers (3x)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Address Type</label>
+                                    <div class="col-sm-10">
+                                        <select id="update-address-type{{ modbusParameterData[item_parameter]['id'] }}" name="address_type" class="form-control" required autocomplete="off">
+                                            <option value="0" {% if modbusParameterData[item_parameter]['address_type'] == 0 %}selected{% endif %}>Modbus Address</option>
+                                            <option value="1" {% if modbusParameterData[item_parameter]['address_type'] == 1 %}selected{% endif %}>PLC Address</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Address Mode</label>
+                                    <div class="col-sm-10">
+                                        <select id="update-address-mode{{ modbusParameterData[item_parameter]['id'] }}" name="address_mode" class="form-control" required autocomplete="off">
+                                            <option value="0" {% if modbusParameterData[item_parameter]['address_mode'] == 0 %}selected{% endif %}>Decimal</option>
+                                            <option value="1" {% if modbusParameterData[item_parameter]['address_mode'] == 1 %}selected{% endif %}>Hexadecimal</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Address</label>
+                                    <div class="col-sm-3">
+                                        <input id="update-address{{ modbusParameterData[item_parameter]['id'] }}" type="text" class="form-control" name="address" required autocomplete="off"
+                                        value="{{modbusParameterData[item_parameter]['address']}}">
+                                    </div>
+                                    <div class="col-sm-2"></div>
+                                    <label class="col-sm-2 col-form-label">Datatype</label>
+                                    <div class="col-sm-3 col-form-label">
+                                        <div class="icheck-primary d-inline">
+                                            <input type="radio" id="datatype_yes{{modbusParameterData[item_parameter]['id']}}" name="datatype" value="0"
+                                            {% if modbusParameterData[item_parameter]['datatype'] == 0 %} checked {% endif %}>
+                                            <label for="datatype_yes{{modbusParameterData[item_parameter]['id']}}">Integer</label>
+                                        </div>
+                                        &nbsp;
+                                        <div class="icheck-primary d-inline">
+                                            <input type="radio" id="datatype_no{{modbusParameterData[item_parameter]['id']}}" name="datatype" value="1"
+                                            {% if modbusParameterData[item_parameter]['datatype'] == 1 %} checked {% endif %}>
+                                            <label for="datatype_no{{modbusParameterData[item_parameter]['id']}}">String</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Length</label>
+                                    <div class="col-sm-3">
+                                        <input type="number" class="form-control" name="length" min="1" required autocomplete="off"
+                                        value="{{modbusParameterData[item_parameter]['length']}}">
+                                    </div>
+                                    <div class="col-sm-2"></div>
+                                    <label class="col-sm-2 col-form-label">Divider</label>
+                                    <div class="col-sm-3">
+                                        <input type="number" class="form-control" name="divider" min="0" step="0.001" required autocomplete="off"
+                                        value="{{modbusParameterData[item_parameter]['divider']}}">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Type</label>
+                                    <div class="col-sm-3">
+                                        <select id="update-type{{ modbusParameterData[item_parameter]['id'] }}" name="type" class="form-control" required autocomplete="off">
+                                            <option value="0" {% if modbusParameterData[item_parameter]['type'] == 0 %}
+                                            selected {% endif %}>Read Only</option>
+                                            <option value="1" {% if modbusParameterData[item_parameter]['type'] == 1 %}
+                                            selected {% endif %}>Write Only</option>
+                                            <option value="2" {% if modbusParameterData[item_parameter]['type'] == 2 %}
+                                            selected {% endif %}>Read & Write</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-2"></div>
+                                    <label class="col-sm-2 col-form-label">Type Control</label>
+                                    <div class="col-sm-3">
+                                        <select id="update-type-control{{ modbusParameterData[item_parameter]['id'] }}" name="type_control" class="form-control" required autocomplete="off">
+                                            <option id="update-nocontrol{{ modbusParameterData[item_parameter]['id'] }}" value="0" {% if modbusParameterData[item_parameter]['type_control'] == 0 %}
+                                            selected {% endif %}>No Control</option>
+                                            <option value="1" {% if modbusParameterData[item_parameter]['type_control'] == 1 %}
+                                            selected {% endif %}>True/False Value</option>
+                                            <option value="2" {% if modbusParameterData[item_parameter]['type_control'] == 2 %}
+                                            selected {% endif %}>Custom Value</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Monitoring</label>
+                                    <div class="col-sm-3">
+                                        <select id="update-monitoring{{ modbusParameterData[item_parameter]['id'] }}" name="monitor" class="form-control" required autocomplete="off">
+                                            <option value="0" {% if modbusParameterData[item_parameter]['monitoring'] == '0' %}
+                                            selected {% endif %}>Disabled</option>
+                                            {% for i in range(monitorInterval|length) %}
+                                            <option value="{{ monitorInterval[i]['id'] }}"
+                                            {% if monitorInterval[i]['id']|string == modbusParameterData[item_parameter]['monitoring'] %}
+                                            selected {% endif %}>{{
+                                                monitorInterval[i]['interval'] }} {% if
+                                                monitorInterval[i]['unit']|string == '1' %}{{ 'Seconds' }}
+                                                {% elif monitorInterval[i]['unit']|string == '2' %}{{ 'Minutes' }}
+                                                {% elif monitorInterval[i]['unit']|string == '3' %}{{ 'Hours' }}
+                                                {% endif %}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-2"></div>
+                                    <label class="col-sm-2 col-form-label">Internal Log</label>
+                                    <div class="col-sm-3">
+                                        <select id="update-log{{ modbusParameterData[item_parameter]['id'] }}" name="log" class="form-control" required autocomplete="off">
+                                            <option value="0" {% if modbusParameterData[item_parameter]['log'] == '0' %}
+                                            selected {% endif %}>Disabled</option>
+                                            {% for i in range(logInterval|length) %}
+                                            <option value="{{ logInterval[i]['id'] }}"
+                                            {% if logInterval[i]['id']|string == modbusParameterData[item_parameter]['log'] %}
+                                            selected {% endif %}>{{
+                                                logInterval[i]['interval'] }} {% if
+                                                logInterval[i]['unit']|string == '1' %}{{ 'Seconds' }}
+                                                {% elif logInterval[i]['unit']|string == '2' %}{{ 'Minutes' }}
+                                                {% elif logInterval[i]['unit']|string == '3' %}{{ 'Hours' }}
+                                                {% endif %}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row align-items-center">
+                                    <label class="col-sm-2 col-form-label">Unit</label>
+                                    <div class="col-sm-3">
+                                        <input id="update-unit{{ modbusParameterData[item_parameter]['id'] }}" type="text" class="form-control" name="unit" required autocomplete="off"
+                                        value="{{modbusParameterData[item_parameter]['unit']}}">
+                                    </div>
+                                    <div class="col-sm-2"></div>
+                                    <label class="col-sm-2 col-form-label">State</label>
+                                    <div class="col-sm-3">
+                                        <input type="hidden" id="hidden_state{{ modbusParameterData[item_parameter]['id'] }}" 
+                                        name="update_state{{ modbusParameterData[item_parameter]['id'] }}" 
+                                        value="{% if modbusParameterData[item_parameter]['state'] == '1' %}1{% else %}0{% endif %}">
+                                        <input type="hidden" name="index_state" value="{{ modbusParameterData[item_parameter]['id'] }}">
+                                        <input type="checkbox" id="checkbox{{ modbusParameterData[item_parameter]['id'] }}" value="1"
+                                        {% if modbusParameterData[item_parameter]['state']|string == '1' %}checked{% endif %}
+                                        data-bootstrap-switch data-off-color="danger" data-on-color="success">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <script>
+                                (function() {
+                                    'use strict';
+                                    const id = "{{ modbusParameterData[item_parameter]['id'] }}";
+                                    const type = document.getElementById("update-type" + id);
+                                    const noControlOption = document.getElementById("update-nocontrol" + id);
+                                    const typeControl = document.getElementById("update-type-control" + id);
+                                    const unit = document.getElementById("update-unit" + id);
+                                    const monitoring = document.getElementById("update-monitoring" + id);
+                                    const log = document.getElementById("update-log" + id);
+                                    const integer = document.getElementById("datatype_yes" + id);
+                                    const string = document.getElementById("datatype_no" + id);
+                                    const addressMode = document.getElementById("update-address-mode" + id);
+                                    const address = document.getElementById("update-address" + id);
+
+                                    // Handle Address Mode change
+                                    addressMode.addEventListener("change", function() {
+                                        if (addressMode.value === "1") {
+                                            // Hexadecimal - add 0x prefix if not exists
+                                            if (!address.value.startsWith("0x")) {
+                                                address.value = "0x" + address.value.replace(/^0x/i, "");
+                                            }
+                                            address.placeholder = "0x0000";
+                                        } else {
+                                            // Decimal - remove 0x prefix
+                                            address.value = address.value.replace(/^0x/i, "");
+                                            address.placeholder = "";
+                                        }
+                                    });
+
+                                    function updateState(isInitialLoad) {
+                                        typeControl.disabled = false;
+                                        noControlOption.style.display = 'flex';
+                                        unit.readOnly = false;
+                                        monitoring.disabled = false;
+                                        log.disabled = false;
+                                        integer.disabled = false;
+                                        string.disabled = false;
+                                        
+                                        if (type.value === "0") {
+                                            typeControl.value = "0";
+                                            typeControl.disabled = true;
+                                            noControlOption.style.display = "flex";
+
+                                            if (isInitialLoad) {
+                                                unit.value = "{{ modbusParameterData[item_parameter]['unit'] }}";
+                                                monitoring.value = "{{ modbusParameterData[item_parameter]['monitoring'] }}";
+                                                log.value = "{{ modbusParameterData[item_parameter]['log'] }}";
+                                            }
+
+                                        } else if (type.value === "1") {
+                                            typeControl.value = "1";
+                                            noControlOption.style.display = 'none';
+                                            unit.readOnly = true;
+                                            monitoring.disabled = true;
+                                            log.disabled = true;
+                                            integer.disabled = true;
+                                            string.disabled = true;
+
+                                            if (isInitialLoad) {
+                                                unit.value = "{{ modbusParameterData[item_parameter]['unit'] }}";
+                                                monitoring.value = "{{ modbusParameterData[item_parameter]['monitoring'] }}";
+                                                log.value = "{{ modbusParameterData[item_parameter]['log'] }}";
+                                                integer.checked = true;
+                                            } else {
+                                                unit.value = "#";
+                                                monitoring.value = "0";
+                                                log.value = "0";
+                                                integer.checked = true;
+                                            }
+
+                                        } else { // Read & Write (value === "2")
+                                            typeControl.value = "1";
+                                            noControlOption.style.display = 'none';
+                                            if (isInitialLoad) {
+                                                unit.value = "{{ modbusParameterData[item_parameter]['unit'] }}";
+                                                monitoring.value = "{{ modbusParameterData[item_parameter]['monitoring'] }}";
+                                                log.value = "{{ modbusParameterData[item_parameter]['log'] }}";
+                                            }
+                                        }
+                                    }
+
+                                    
+                                    type.addEventListener("change", function() {
+                                        updateState(false); // It's not the initial load anymore
+                                    });
+
+                                    
+                                    document.addEventListener("DOMContentLoaded", function() {
+                                        updateState(true); // This is the initial load
+                                    });
+
+                                    // Initialize Select2 for update modal
+                                    $('#modal-edit-modbusParameterData' + id).on('shown.bs.modal', function() {
+                                        $('#update-device' + id).select2({
+                                            theme: 'bootstrap4',
+                                            width: '100%',
+                                            placeholder: 'Select Device(s)',
+                                            allowClear: true,
+                                            dropdownParent: $('#modal-edit-modbusParameterData' + id)
+                                        });
+                                    });
+
+                                })(); 
+                            </script>
+
+                            <div class="modal-footer justify-content-between">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    Update
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade" id="modal-delete-modbusParameterData{{ modbusParameterData[item_parameter]['id'] }}">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form class="form-horizontal" method="POST" action="/setting/modbus">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    Confirmation Delete
+                                </h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="tab" value="modbus-parameter">
+                                <input type="hidden" name="action" value="modbus-parameter-delete">
+                                <input type="hidden" name="id" value="{{ modbusParameterData[item_parameter]['id'] }}">
+                                <input type="hidden" name="name" value="{{ modbusParameterData[item_parameter]['name'] }}">
+                                <p>
+                                    Are you sure to delete Modbus Parameter
+                                    <b>
+                                        {{ modbusParameterData[item_parameter]['name'] }}
+                                    </b>?
+                                </p>
+                            </div>
+                            <div class="modal-footer justify-content-between">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">
+                                    No
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    Yes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+
+{% endblock %}

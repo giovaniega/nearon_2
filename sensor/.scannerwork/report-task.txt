@@ -1,0 +1,6 @@
+projectKey=nearon-dcm
+serverUrl=http://10.19.52.86:32768
+serverVersion=24.12.0.100206
+dashboardUrl=http://10.19.52.86:32768/dashboard?id=nearon-dcm
+ceTaskId=8611f345-f97d-42fa-a3c4-aa152075f6b8
+ceTaskUrl=http://10.19.52.86:32768/api/ce/task?id=8611f345-f97d-42fa-a3c4-aa152075f6b8
